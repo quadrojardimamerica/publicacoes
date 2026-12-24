@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pedido e Entrega de Publicações</title>
+<meta name="theme-color" content="#0d5c48">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/pwa/icone-192.png">
+<script src="assets/pdf-lib.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#eef2f0;color:#14201b;font-size:18px;line-height:1.4}
+header{background:#0d5c48;color:#fff;padding:14px;text-align:center}header h1{margin:0;font-size:24px}
+main{max-width:980px;margin:0 auto;padding:12px}
+.card{background:#fff;border-radius:16px;padding:16px;margin:0 0 14px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+button{font-size:18px;font-weight:700;border:0;border-radius:12px;padding:12px 14px;cursor:pointer}
+.btn{background:#0d5c48;color:#fff}.btn-wa{background:#128c4a;color:#fff}.btn-sec{background:#fff;color:#0d5c48;border:2px solid #0d5c48}
+.btn-red{background:#fdecea;color:#a00;border:2px solid #d66}.btn-green{background:#e6f4ee;color:#0d5c48;border:2px solid #0d5c48}
+input,select{font-size:18px;padding:11px;border:2px solid #9db8ae;border-radius:10px;width:100%;background:#fff;color:#14201b}
+label{font-weight:700;display:block;margin:10px 0 4px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 12px}
+.tabs button{background:#fff;color:#0d5c48;border:2px solid #0d5c48;padding:12px 4px}
+.tabs button.on{background:#0d5c48;color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.chip{flex:0 1 auto}
+.fam{border-top:1px solid #dde5e0;padding:10px 0}.fam h3{margin:0 0 6px;font-size:20px}
+.homem{color:#1d4ed8}.mulher{color:#be185d}
+.quads{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.quad{border:2px solid #ccc;border-radius:12px;padding:8px;text-align:center}
+.quad .nm{font-weight:700;font-size:15px;min-height:36px}
+.quad .ctl{display:flex;align-items:center;justify-content:space-between}
+.quad .q{font-size:26px;font-weight:800}
+.round{width:46px;height:46px;border-radius:50%;color:#fff;font-size:26px;padding:0}
+.round.minus{background:#e5e7eb;color:#555}
+.hidden{display:none!important}.muted{color:#4b5d55;font-size:16px}
+#status{padding:10px 14px;border-radius:12px;background:#e6f4ee;margin:0 0 12px}#status.erro{background:#fdecea}
+.aviso{background:#fff8e1;border:2px solid #e3b505;border-radius:12px;padding:12px;margin:0 0 12px}
+details{margin:0 0 12px}summary{font-weight:800;font-size:19px;cursor:pointer;padding:10px 0}
+.grupo-head{border-radius:14px;padding:14px;color:#10231b;margin:0 0 10px}
+.grupo-head h2{margin:0;font-size:26px}.grupo-head p{margin:3px 0;font-weight:600}
+.g1{background:linear-gradient(rgba(255,255,255,.72),rgba(255,255,255,.72)),linear-gradient(160deg,#7dd3fc,#38bdf8 35%,#4ade80 70%,#166534)}
+.g2{background:linear-gradient(rgba(255,255,255,.72),rgba(255,255,255,.72)),linear-gradient(160deg,#fde68a,#fbbf24 35%,#86efac 70%,#15803d)}
+.g3{background:linear-gradient(rgba(255,255,255,.72),rgba(255,255,255,.72)),linear-gradient(160deg,#bae6fd,#60a5fa 40%,#34d399 75%,#065f46)}
+.g4{background:linear-gradient(rgba(255,255,255,.72),rgba(255,255,255,.72)),linear-gradient(160deg,#fbcfe8,#f472b6 30%,#a78bfa 60%,#4ade80)}
+.g5{background:linear-gradient(rgba(255,255,255,.72),rgba(255,255,255,.72)),linear-gradient(160deg,#fed7aa,#fb923c 40%,#38bdf8 75%,#0369a1)}
+.fambox{display:inline-block;border:2px solid #b7d3c6;background:#f2f8f5;border-radius:12px;padding:6px 10px;margin:0 6px 8px 0;vertical-align:top}
+.fambox span{display:inline-block;background:#dcefe4;border-radius:999px;padding:3px 10px;margin:2px;font-weight:600}
+.lista div{padding:5px 0;border-bottom:1px solid #e5ebe7}
+.sug{display:block;width:100%;text-align:left;background:#f2f8f5;margin:4px 0}
+.cor{width:40px;height:40px;border-radius:50%;padding:0;border:3px solid transparent;flex:0 0 auto}.cor.on{border-color:#14201b}
+.modal-fundo{position:fixed;inset:0;background:rgba(10,25,20,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal{background:#fff;border-radius:16px;padding:20px;max-width:440px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.modal h2{margin:0 0 10px;font-size:22px}.modal p{margin:0 0 14px}
+.modal .row{margin-top:14px}
+@media print{header,.tabs,.noprint,#status{display:none!important}body{background:#fff}main{max-width:none}}
+</style></head><body>
+<header><h1>Pedido e Entrega de Publicações</h1></header>
+<main>
+<div id="status">Carregando…</div>
+<section id="login" class="card hidden">
+<h2>Entrar</h2><p class="muted">Use o mesmo e-mail e senha do aplicativo de territórios.</p>
+<form id="login-form"><label>E-mail</label><input id="email" type="email" autocomplete="username" value="apctccjdr@gmail.com">
+<label>Senha</label><input id="senha" type="password" autocomplete="current-password">
+<p><button class="btn" style="width:100%">Entrar</button></p></form>
+<button id="esqueci" class="btn-sec" style="width:100%">Esqueci minha senha</button>
+</section>
+<section id="app" class="hidden">
+<div class="tabs noprint">
+<button data-tab="pedido" class="on">Pedido</button><button data-tab="entrega">Entrega</button>
+<button data-tab="irmaos">Irmãos</button><button data-tab="grupos">Grupos</button></div>
+<div id="view"></div>
+<p class="noprint"><button id="sair" class="btn-sec">Sair</button></p>
+</section>
+</main>
+<div id="modal-fundo" class="modal-fundo hidden"><div class="modal" role="dialog" aria-modal="true">
+<h2 id="modal-titulo"></h2><p id="modal-texto"></p>
+<input id="modal-campo" class="hidden">
+<div class="row"><button id="modal-cancelar" class="btn-sec">Cancelar</button>
+<button id="modal-ok" class="btn">Salvar</button></div></div></div>
+<script>
+"use strict";
+var SUPABASE_URL="https://cuppttijpdagjuiunrkv.supabase.co";
+var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN1cHB0dGlqcGRhZ2p1aXVucmt2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2OTYwMDYsImV4cCI6MjExMzI3MjAwNn0.2JHjRg0BRxAYlGWuendNodNxOZL6ma5D_S7geSTAVrk";
+var TABELA="publicacoes_estado", LINHA="publicacoes";
+var S=null, token=null, tab="pedido", filtro="todos", busca="", ordemGrupos="familia";
+var editFam=false, editIrmaos=false, editGrupos=false, soFalta=false, corSel="#b45309", esconder=false;
+var CORES=["#b45309","#b91c1c","#be185d","#7c3aed","#1d4ed8","#0369a1","#0f766e","#15803d","#4d7c0f","#92400e","#475569","#111827"];
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+/* Argumento de texto dentro de onclick="fn('...')": esc() sozinho nao
+   basta, porque o navegador decodifica &#39; antes de o JavaScript ler
+   e a aspa fecharia a string (nome com apostrofo quebrava o botao e
+   permitia injetar codigo). arg() escapa para o JS e depois para o HTML. */
+function arg(s){return esc(String(s==null?"":s).replace(/\\/g,"\\\\").replace(/'/g,"\\'")
+ .replace(/\n/g,"\\n").replace(/\r/g,"\\r"))}
+function corSegura(c){return CORES.indexOf(c)>=0?c:CORES[0]}
+function sexoSeguro(f){return f[1]==="mulher"?"mulher":"homem"}
+function norm(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim()}
+function status(m,erro){var e=$("status");e.textContent=m;e.className=erro?"erro":""}
+function sb(path,opts){opts=opts||{};var h={"apikey":SUPABASE_ANON_KEY,"Authorization":"Bearer "+(token||SUPABASE_ANON_KEY),"Content-Type":"application/json"};
+ if(opts.prefer)h.Prefer=opts.prefer;
+ return fetch(SUPABASE_URL+path,{method:opts.method||"GET",headers:h,body:opts.body?JSON.stringify(opts.body):undefined})
+ .then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}
+   if(!r.ok)throw new Error((j&&(j.message||j.msg||j.error_description))||("Erro "+r.status));return j})})}
+var salvando=false,salvarDeNovo=false;
+function salvar(){status("Salvando…");
+ if(salvando){salvarDeNovo=true;return Promise.resolve()}
+ salvando=true;
+ return sb("/rest/v1/"+TABELA+"?id=eq."+LINHA,{method:"PATCH",prefer:"return=representation",
+  body:{dados:S,atualizado_em:new Date().toISOString()}})
+ .then(function(rows){
+  /* PATCH que nao alcanca nenhuma linha (sem permissao) nao da erro
+     no servidor; sem esta conferencia a tela dizia "Salvo" sem salvar. */
+  if(!rows||!rows.length)throw new Error("sem permissão para salvar neste login");
+  status("Salvo ✓")})
+ .catch(function(e){status("Não salvou: "+e.message,true)})
+ .then(function(){salvando=false;
+  if(salvarDeNovo){salvarDeNovo=false;return salvar()}})}
+function carregar(){return sb("/rest/v1/"+TABELA+"?id=eq."+LINHA+"&select=dados").then(function(rows){
+ if(!rows||!rows.length)throw new Error("este login não tem acesso às publicações");
+ var dados=rows[0].dados;
+ if(dados&&dados.families){S=dados}
+ else if(!dados||!Object.keys(dados).length){
+  /* Sem seed público (pente fino 24/12/2026): os dados vivos moram
+     só na tabela. Tabela vazia é erro, nunca sobrescreve nada. */
+  throw new Error("os dados das publicações ainda não estão na tabela; nada foi alterado")}
+ else throw new Error("os dados salvos estão incompletos; nada foi sobrescrito");
+}).then(function(){limparAntigos();mostrarApp()})}
+function limparAntigos(){var lim=Date.now()-365*24*3600*1000;
+ S.archivedOrders=(S.archivedOrders||[]).filter(function(o){return new Date(o.savedAt).getTime()>lim})}
+function mostrarApp(){$("login").classList.add("hidden");$("app").classList.remove("hidden");status("Salvo ✓");render()}
+$("login-form").addEventListener("submit",function(ev){ev.preventDefault();status("Entrando…");
+ sb("/auth/v1/token?grant_type=password",{method:"POST",body:{email:$("email").value.trim(),password:$("senha").value}})
+ .then(function(j){token=j.access_token;try{localStorage.setItem("pub_refresh",j.refresh_token)}catch(e){}return carregar()})
+ .catch(function(e){status("Não entrou: "+e.message,true)})});
+$("esqueci").addEventListener("click",function(){
+ sb("/auth/v1/recover?redirect_to="+encodeURIComponent(location.href),{method:"POST",body:{email:$("email").value.trim()}})
+ .then(function(){status("Enviamos o link de troca de senha para o seu e-mail. Atenção: trocar a senha muda também a dos territórios e da DC-85.")})
+ .catch(function(e){status(e.message,true)})});
+$("sair").addEventListener("click",function(){var tk=token;token=null;
+ try{localStorage.removeItem("pub_refresh")}catch(e){}
+ if(tk){token=tk;sb("/auth/v1/logout",{method:"POST"}).catch(function(){});token=null}
+ location.reload()});
+document.querySelectorAll(".tabs button").forEach(function(b){b.addEventListener("click",function(){
+ tab=b.dataset.tab;document.querySelectorAll(".tabs button").forEach(function(x){x.classList.toggle("on",x===b)});render()})});
+(function(){var r=null;try{r=localStorage.getItem("pub_refresh")}catch(e){}
+ if(!r){$("login").classList.remove("hidden");status("Entre para continuar.");return}
+ sb("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:{refresh_token:r}})
+ .then(function(j){token=j.access_token;try{localStorage.setItem("pub_refresh",j.refresh_token)}catch(e){}return carregar()})
+ .catch(function(){$("login").classList.remove("hidden");status("Entre para continuar.")})})();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+</script>
+<script>
+/* ===== Telas ===== */
+function qtd(fam,pub){return (S.quantities[fam]||{})[pub]||0}
+function entregue(fam,pub){return !!((S.deliveries[fam]||{})[pub])}
+function famsFiltradas(){return S.families.filter(function(f){
+ if(filtro!=="todos"&&f[1]!==filtro)return false;
+ if(busca&&norm(f[0]).indexOf(norm(busca))<0)return false;return true})}
+function totalPub(p){return S.families.reduce(function(a,f){return a+qtd(f[0],p.name)},0)}
+function render(){if(tab==="pedido")renderPedido();else if(tab==="entrega")renderEntrega();
+ else if(tab==="irmaos")renderIrmaos();else renderGrupos()}
+function barraBusca(ph){return '<div class="card noprint"><label>Buscar pelo nome</label>'+
+ '<input id="busca" value="'+esc(busca)+'" placeholder="'+ph+'"></div>'}
+function ligaBusca(){var b=$("busca");if(b)b.addEventListener("input",function(){busca=b.value;
+ var pos=b.selectionStart;render();var n=$("busca");n.focus();n.setSelectionRange(pos,pos)})}
+function filtroHtml(){function bt(v,t){return '<button class="chip '+(filtro===v?"btn":"btn-sec")+'" onclick="filtro=\''+v+'\';render()">'+t+'</button>'}
+ return '<div class="row noprint" style="margin:0 0 12px">'+bt("todos","Todos")+bt("homem","♂ Masculino")+bt("mulher","♀ Feminino")+'</div>'}
+function renderPedido(){
+ var naoPed=S.families.filter(function(f){return S.publications.every(function(p){return qtd(f[0],p.name)===0})});
+ var h='<div class="card"><h2>Pedido de publicação</h2><div class="row">'+
+ '<div><label>Data do pedido</label><input type="date" value="'+esc(S.orderDate)+'" onchange="S.orderDate=this.value;salvar()"></div>'+
+ '<div><label>Data da entrega</label><input type="date" value="'+esc(S.deliveryDate)+'" onchange="S.deliveryDate=this.value;salvar()"></div></div>'+
+ '<div class="row noprint" style="margin-top:10px"><button class="btn" onclick="imprimirPedido()">Gerar PDF / Imprimir</button>'+
+ '<button class="btn-wa" onclick="zapPedido()">Enviar por WhatsApp</button></div></div>';
+ if(S.publications.length){h+='<div class="card"><h3>Totais</h3>'+S.publications.map(function(p){
+  var t=totalPub(p);return '<div class="row"><span><b>'+esc(p.name)+'</b> — pedidos: '+t+' · pedir: '+(t+(p.margin||0))+'</span>'+
+  '<span class="chip">margem <button class="btn-sec" onclick="margem(\''+arg(p.name)+'\',-1)">−</button> <b>'+(p.margin||0)+'</b> '+
+  '<button class="btn-sec" onclick="margem(\''+arg(p.name)+'\',1)">+</button></span></div>'}).join("")+'</div>'}
+ if(naoPed.length&&S.publications.length)h+='<div class="aviso"><b>Ainda não pediram: '+naoPed.length+' famílias</b><br>'+
+  naoPed.map(function(f){return esc(f[0])}).join(", ")+'</div>';
+ h+=barraBusca("Nome da família")+filtroHtml();
+ h+='<div class="card"><div class="row"><h2 style="margin:0">Por família</h2>'+
+ '<button class="chip btn-sec noprint" onclick="esconder=!esconder;render()">'+(esconder?"Aparecer":"Esconder")+'</button>'+
+ '<button class="chip btn-sec noprint" onclick="editFam=!editFam;render()">'+(editFam?"Terminar edição ✓":"Editar famílias")+'</button></div>'+
+ '<p class="muted">'+S.families.length+' famílias · '+S.families.filter(function(f){return f[1]==="homem"}).length+
+ ' homens · '+S.families.filter(function(f){return f[1]==="mulher"}).length+' mulheres</p>';
+ if(editFam)h+='<div class="row noprint"><input id="nova-fam" placeholder="Nome da família">'+
+  '<select id="nova-fam-g" style="flex:0 1 160px"><option value="homem">Homem</option><option value="mulher">Mulher</option></select>'+
+  '<button class="chip btn" onclick="addFamilia()">Adicionar família</button></div>';
+ h+=famsFiltradas().map(function(f){
+  var s='<div class="fam"><h3 class="'+sexoSeguro(f)+'">'+(f[1]==="homem"?"♂ ":"♀ ")+esc(f[0])+'</h3>';
+  if(editFam)s+='<div class="row noprint"><button class="btn-green" onclick="renFamilia(\''+arg(f[0])+'\')">Editar</button>'+
+   '<button class="btn-red" onclick="delFamilia(\''+arg(f[0])+'\')">Deletar</button></div>';
+  if(!esconder){if(!S.publications.length)s+='<p class="muted">Nenhuma publicação no pedido. Adicione em "Editar publicações" aqui embaixo.</p>';
+   else s+='<div class="quads">'+S.publications.map(function(p){var q=qtd(f[0],p.name);
+    return '<div class="quad" style="border-color:'+corSegura(p.color)+'"><div class="nm">'+esc(p.name)+'</div><div class="ctl">'+
+    '<button class="round minus" onclick="mudaQtd(\''+arg(f[0])+'\',\''+arg(p.name)+'\',-1)">−</button><span class="q">'+q+'</span>'+
+    '<button class="round" style="background:'+corSegura(p.color)+'" onclick="mudaQtd(\''+arg(f[0])+'\',\''+arg(p.name)+'\',1)">+</button></div></div>'}).join("")+'</div>'}
+  return s+'</div>'}).join("")+'</div>';
+ h+='<div class="card noprint"><details><summary>Editar publicações</summary>'+editPubsHtml()+'</details>'+
+ '<details><summary>Pedidos anteriores</summary>'+arquivadosHtml()+'</details>'+
+ '<button class="btn-red" style="width:100%" onclick="zerar()">Zerar quantidades</button></div>';
+ $("view").innerHTML=h;ligaBusca()}
+function editPubsHtml(){
+ var h=S.publications.map(function(p){return '<div class="row"><input value="'+esc(p.name)+'" onchange="renPub(\''+arg(p.name)+'\',this.value)">'+
+  CORES.map(function(c){return '<button class="cor'+(p.color===c?" on":"")+'" style="background:'+c+'" onclick="corPub(\''+arg(p.name)+'\',\''+c+'\')"></button>'}).join("")+
+  '<button class="chip btn-red" onclick="delPub(\''+arg(p.name)+'\')">Remover '+esc(p.name)+'</button></div>'}).join("");
+ h+='<h3>Adicionar nova publicação</h3><p class="muted">Toque no campo e escolha da listinha, ou escreva o nome. Ela vira um quadradinho novo para todas as famílias — sem limite.</p>'+
+ '<input id="nova-pub" placeholder="Nome da publicação" onfocus="mostraSug()" oninput="mostraSug()"><div id="sugs"></div>'+
+ '<label>Cor do botão +:</label><div class="row">'+CORES.map(function(c){
+  return '<button class="cor'+(corSel===c?" on":"")+'" style="background:'+c+'" onclick="corSel=\''+c+'\';render()"></button>'}).join("")+'</div>'+
+ '<p><button class="btn" style="width:100%" onclick="addPub()">Adicionar publicação</button></p>'+
+ '<details><summary>Editar a listinha</summary>'+S.suggestions.map(function(n,i){
+  return '<div class="row"><input value="'+esc(n)+'" onchange="renSug('+i+',this.value)">'+
+  '<button class="chip btn-red" onclick="delSug('+i+')">Remover</button></div>'}).join("")+
+ '<div class="row"><input id="nova-sug" placeholder="Nome novo para a listinha">'+
+ '<button class="chip btn" onclick="addSug()">Adicionar à listinha</button></div></details>';
+ return h}
+function mostraSug(){var v=norm($("nova-pub").value);
+ $("sugs").innerHTML=S.suggestions.filter(function(n){return !v||norm(n).indexOf(v)>=0})
+ .map(function(n){return '<button class="sug" onclick="document.getElementById(\'nova-pub\').value=\''+arg(n)+'\';document.getElementById(\'sugs\').innerHTML=\'\'">'+esc(n)+'</button>'}).join("")}
+function arquivadosHtml(){if(!S.archivedOrders.length)return '<p class="muted">Nenhum pedido anterior guardado.</p>';
+ return S.archivedOrders.map(function(o,i){return '<div class="row"><span>Pedido de '+esc(o.orderDate||"—")+
+  ' (guardado em '+new Date(o.savedAt).toLocaleDateString("pt-BR")+')</span>'+
+  '<button class="chip btn-sec" onclick="copiarArq('+i+')">Copiar para o pedido novo</button></div>'}).join("")+
+  '<p class="muted">Guardados por um ano; depois apagam sozinhos.</p>'}
+function mudaQtd(f,p,d){S.quantities[f]=S.quantities[f]||{};
+ S.quantities[f][p]=Math.max(0,(S.quantities[f][p]||0)+d);salvar();render()}
+function margem(p,d){var x=S.publications.find(function(y){return y.name===p});
+ x.margin=Math.max(0,(x.margin||0)+d);salvar();render()}
+/* Caixinhas próprias (substituem prompt/confirm/alert nativos) */
+var modalCb=null;
+function fechaModal(v){$("modal-fundo").classList.add("hidden");var cb=modalCb;modalCb=null;if(cb)cb(v)}
+function abreModal(titulo,texto,campo,valor,okRotulo,cb){$("modal-titulo").textContent=titulo;
+ $("modal-texto").textContent=texto;$("modal-ok").textContent=okRotulo;
+ var c=$("modal-campo");c.classList.toggle("hidden",!campo);c.value=valor||"";
+ $("modal-cancelar").classList.toggle("hidden",!cb);
+ modalCb=cb;$("modal-fundo").classList.remove("hidden");
+ if(campo){c.focus();c.select()}else $("modal-ok").focus()}
+function caixaTexto(titulo,valor,cb){abreModal(titulo,"",true,valor,"Salvar",cb)}
+function caixaConfirm(texto,cb){abreModal("Confirmar",texto,false,"","Sim",function(v){cb(!!v)})}
+function caixaAviso(texto){abreModal("Aviso",texto,false,"","Entendi",null)}
+document.addEventListener("DOMContentLoaded",function(){
+ $("modal-ok").onclick=function(){var c=$("modal-campo");
+  fechaModal(c.classList.contains("hidden")?true:c.value)};
+ $("modal-cancelar").onclick=function(){var c=$("modal-campo");
+  fechaModal(c.classList.contains("hidden")?false:null)};
+ $("modal-campo").addEventListener("keydown",function(e){
+  if(e.key==="Enter")$("modal-ok").click();
+  if(e.key==="Escape")$("modal-cancelar").click()})});
+function addPub(){var n=$("nova-pub").value.trim();if(!n)return;
+ if(S.publications.some(function(p){return norm(p.name)===norm(n)})){caixaAviso("Já tem essa publicação no pedido.");return}
+ S.publications.push({name:n,color:corSel,margin:0});salvar();render()}
+function delPub(n){var t=totalPub({name:n});
+ caixaConfirm("Remover "+n+"?"+(t?" Há "+t+" exemplar(es) pedido(s).":""),function(ok){if(!ok)return;
+ S.publications=S.publications.filter(function(p){return p.name!==n});
+ Object.keys(S.quantities).forEach(function(f){delete S.quantities[f][n]});
+ Object.keys(S.deliveries).forEach(function(f){delete S.deliveries[f][n]});salvar();render()})}
+function renPub(velho,novo){novo=novo.trim();if(!novo){render();return}
+ if(S.publications.some(function(p){return p.name!==velho&&norm(p.name)===norm(novo)})){caixaAviso("Já tem uma publicação com esse nome.");render();return}
+ S.publications.forEach(function(p){if(p.name===velho)p.name=novo});
+ [S.quantities,S.deliveries].forEach(function(m){Object.keys(m).forEach(function(f){
+  if(m[f][velho]!=null){m[f][novo]=m[f][velho];delete m[f][velho]}})});salvar();render()}
+function corPub(n,c){S.publications.forEach(function(p){if(p.name===n)p.color=c});salvar();render()}
+function addSug(){var n=$("nova-sug").value.trim();if(!n)return;
+ if(S.suggestions.some(function(x){return norm(x)===norm(n)})){caixaAviso("Já tem esse nome na listinha.");return}
+ S.suggestions.push(n);salvar();render()}
+function delSug(i){S.suggestions.splice(i,1);salvar();render()}
+function renSug(i,novo){novo=novo.trim();if(!novo){render();return}
+ if(S.suggestions.some(function(x,j){return j!==i&&norm(x)===norm(novo)})){caixaAviso("Já tem esse nome na listinha.");render();return}
+ S.suggestions[i]=novo;salvar();render()}
+function addFamilia(){var n=$("nova-fam").value.trim();if(!n)return;
+ if(S.families.some(function(f){return norm(f[0])===norm(n)})){caixaAviso("Já tem essa família registrada.");return}
+ S.families.push([n,$("nova-fam-g").value]);ordenaFams();salvar();render()}
+function ordenaFams(){S.families.sort(function(a,b){
+ if(a[1]!==b[1])return a[1]==="homem"?-1:1;return a[0].localeCompare(b[0],"pt-BR")})}
+function renFamilia(n){caixaTexto("Nome da família",n,function(novo){
+ if(!novo||novo.trim()===n)return;novo=novo.trim();
+ if(S.families.some(function(f){return f[0]!==n&&norm(f[0])===norm(novo)})){caixaAviso("Já tem essa família registrada.");return}
+ S.families.forEach(function(f){if(f[0]===n)f[0]=novo});
+ [S.quantities,S.deliveries].forEach(function(m){if(m[n]){m[novo]=m[n];delete m[n]}});
+ ordenaFams();salvar();render()})}
+function delFamilia(n){caixaConfirm("Deletar a família "+n+"?",function(ok){if(!ok)return;
+ S.families=S.families.filter(function(f){return f[0]!==n});
+ delete S.quantities[n];delete S.deliveries[n];salvar();render()})}
+function zerar(){var tem=S.publications.some(function(p){return totalPub(p)>0||p.margin>0});
+ caixaConfirm("Zerar todas as quantidades e marcas de entregue? Nenhuma família é apagada."+
+  (tem?" O pedido atual fica guardado em Pedidos anteriores por um ano.":""),function(ok){if(!ok)return;
+ if(tem)S.archivedOrders.unshift({savedAt:new Date().toISOString(),orderDate:S.orderDate,
+  deliveryDate:S.deliveryDate,publications:JSON.parse(JSON.stringify(S.publications)),
+  quantities:JSON.parse(JSON.stringify(S.quantities)),deliveries:JSON.parse(JSON.stringify(S.deliveries))});
+ S.quantities={};S.deliveries={};S.publications.forEach(function(p){p.margin=0});salvar();render()})}
+function copiarArq(i){var o=S.archivedOrders[i];
+ function faz(){S.publications=JSON.parse(JSON.stringify(o.publications));
+  S.quantities=JSON.parse(JSON.stringify(o.quantities));
+  S.deliveries=JSON.parse(JSON.stringify(o.deliveries));salvar();render()}
+ if(S.publications.some(function(p){return totalPub(p)>0}))
+  caixaConfirm("O pedido atual já tem quantidades. Substituir pelo pedido guardado?",
+   function(ok){if(ok)faz()});
+ else faz()}
+function renderEntrega(){
+ var pend=S.families.filter(function(f){return S.publications.some(function(p){
+  return qtd(f[0],p.name)>0&&!entregue(f[0],p.name)})});
+ var h='<div class="card"><h2>Entrega</h2><p class="muted">Quem pediu no Pedido aparece aqui sozinho.</p>'+
+ '<label><input type="checkbox" style="width:auto" '+(soFalta?"checked":"")+
+ ' onchange="soFalta=this.checked;render()"> Só quem falta entregar ('+pend.length+' famílias)</label></div>';
+ h+=barraBusca("Nome da família")+filtroHtml()+'<div class="card">';
+ var lista=famsFiltradas().filter(function(f){
+  var pediu=S.publications.some(function(p){return qtd(f[0],p.name)>0});
+  if(!pediu)return false;if(soFalta&&pend.indexOf(f)<0)return false;return true});
+ if(!lista.length)h+='<p class="muted">Ninguém para mostrar aqui.</p>';
+ h+=lista.map(function(f){return '<div class="fam"><h3 class="'+sexoSeguro(f)+'">'+esc(f[0])+'</h3>'+
+  S.publications.filter(function(p){return qtd(f[0],p.name)>0}).map(function(p){
+   return '<label><input type="checkbox" style="width:auto" '+(entregue(f[0],p.name)?"checked":"")+
+   ' onchange="marcaEntrega(\''+arg(f[0])+'\',\''+arg(p.name)+'\',this.checked)"> '+
+   esc(p.name)+' — '+qtd(f[0],p.name)+' exemplar(es) · Entregue</label>'}).join("")+'</div>'}).join("");
+ $("view").innerHTML=h+'</div>';ligaBusca()}
+function marcaEntrega(f,p,v){S.deliveries[f]=S.deliveries[f]||{};S.deliveries[f][p]=v;salvar();render()}
+function grupoDe(b){return S.groups[b[1]-1]}
+function renderIrmaos(){
+ var h='<div class="card"><h2>Todos os irmãos</h2><p class="muted">'+S.brothers.length+' irmãos</p>'+
+ '<div class="row noprint"><button class="btn" onclick="imprimirIrmaos()">Imprimir</button>'+
+ '<button class="btn-wa" onclick="zapIrmaos()">Enviar por WhatsApp</button>'+
+ '<button class="btn-sec" onclick="editIrmaos=!editIrmaos;render()">'+(editIrmaos?"Terminar edição ✓":"Editar irmãos")+'</button></div></div>';
+ h+=barraBusca("Nome do irmão")+'<div class="card lista">';
+ if(editIrmaos)h+='<div class="row noprint"><input id="novo-irmao" placeholder="Nome completo">'+
+  '<select id="novo-irmao-g" style="flex:0 1 170px"><option value="0">Sem grupo</option>'+
+  S.groups.map(function(g,i){return '<option value="'+(i+1)+'">'+esc(g.name)+'</option>'}).join("")+'</select>'+
+  '<button class="chip btn" onclick="addIrmao()">Adicionar</button></div>';
+ var lista=S.brothers.filter(function(b){return !busca||norm(b[0]).indexOf(norm(busca))>=0})
+  .slice().sort(function(a,b){return a[0].localeCompare(b[0],"pt-BR")});
+ h+=lista.map(function(b){var g=grupoDe(b);
+  var s='<div><b>'+esc(b[0])+'</b> <span class="muted">'+(g?esc(g.name):"Sem grupo")+'</span>';
+  if(editIrmaos)s+=' <span class="noprint"><button class="btn-green" onclick="renIrmao(\''+arg(b[0])+'\')">Editar</button> '+
+   '<select style="width:auto" onchange="grupoIrmao(\''+arg(b[0])+'\',this.value)">'+
+   '<option value="0"'+(!g?" selected":"")+'>Sem grupo</option>'+
+   S.groups.map(function(x,i){return '<option value="'+(i+1)+'"'+(b[1]===i+1?" selected":"")+'>'+esc(x.name)+'</option>'}).join("")+
+   '</select> <button class="btn-red" onclick="delIrmao(\''+arg(b[0])+'\')">Remover</button></span>';
+  return s+'</div>'}).join("");
+ $("view").innerHTML=h+'</div>';ligaBusca()}
+function addIrmao(){var n=$("novo-irmao").value.trim();if(!n)return;
+ if(S.brothers.some(function(b){return norm(b[0])===norm(n)})){caixaAviso("Já tem esse irmão registrado.");return}
+ var g=parseInt($("novo-irmao-g").value,10);
+ function faz(){S.brothers.push([n,g,""]);salvar();render()}
+ if(!g){var sob=norm(n).split(" ").pop();
+  var fam=S.brothers.find(function(b){return b[1]&&norm(b[0]).split(" ").indexOf(sob)>=0});
+  if(fam){caixaConfirm("Parece família de "+fam[0]+" ("+S.groups[fam[1]-1].name+"). Colocar no mesmo grupo?",
+   function(ok){if(ok)g=fam[1];faz()});return}}
+ faz()}
+function renIrmao(n){caixaTexto("Nome do irmão",n,function(novo){
+ if(!novo||novo.trim()===n)return;novo=novo.trim();
+ if(S.brothers.some(function(b){return b[0]!==n&&norm(b[0])===norm(novo)})){caixaAviso("Já tem esse irmão registrado.");return}
+ S.brothers.forEach(function(b){if(b[0]===n)b[0]=novo});
+ S.groups.forEach(function(g){if(g.leader===n)g.leader=novo;if(g.assistant===n)g.assistant=novo});
+ salvar();render()})}
+function grupoIrmao(n,g){S.brothers.forEach(function(b){if(b[0]===n)b[1]=parseInt(g,10)});salvar();render()}
+function delIrmao(n){caixaConfirm("Remover "+n+" da lista de irmãos?",function(ok){if(!ok)return;
+ S.brothers=S.brothers.filter(function(b){return b[0]!==n});salvar();render()})}
+function sobrenome(n){var p=n.replace(/\./g,"").split(" ");return p[p.length-1]}
+function caixasFamilia(membros){
+ var caixas=[],usados={};
+ membros.forEach(function(b){if(usados[b[0]])return;
+  var caixa=[b];usados[b[0]]=1;
+  membros.forEach(function(x){if(usados[x[0]])return;
+   var junto=(b[2]&&x[2]===b[2])||(!b[2]&&!x[2]&&norm(sobrenome(x[0]))===norm(sobrenome(b[0])));
+   if(junto){caixa.push(x);usados[x[0]]=1}});
+  caixas.push(caixa)});
+ caixas.sort(function(a,b){return a[0][0].localeCompare(b[0][0],"pt-BR")});
+ return caixas.map(function(c){return '<span class="fambox">'+c.map(function(b){
+  return '<span>'+esc(b[0])+'</span>'}).join("")+'</span>'}).join("")}
+function sexo(b){var f=S.families.find(function(x){return norm(x[0])===norm(b[0])});
+ if(f)return f[1];
+ var nomesFem=["ana","maria","josefina","luzia","vera","alice","helena","ines","jane","karen","leia","luna","marcia","rosangela","silvania","tauani","cátia","catia","clarice","clodomira","edna","eliana","elizabete","enedi","giane","hilda","kelli","leonilda","leonida","luiza","raquel","rayane","silvia","sonia","vanilde","verginia","brendha","bruna","cassia","celia","claudia","creuza","edlene","elineia","estela","hosana","iraci","isadora","jessica","joanita","juliana","katiane","lara","lidiane","marcela","monica","nilce","priscila","simara","sophia","tayna","augusta","manuela","clara"];
+ return nomesFem.indexOf(norm(b[0]).split(" ")[0])>=0?"mulher":"homem"}
+function renderGrupos(){
+ function bt(v,t){return '<button class="chip '+(ordemGrupos===v?"btn":"btn-sec")+'" onclick="ordemGrupos=\''+v+'\';render()">'+t+'</button>'}
+ var h='<div class="card"><h2>Todos os grupos</h2><p class="muted">'+S.groups.length+' grupos · '+
+ S.brothers.length+' irmãos</p><div class="row noprint">'+bt("familia","Por família")+
+ bt("alfa","Ordem alfabética")+bt("hm","Homens e mulheres")+'</div>'+
+ '<div class="row noprint" style="margin-top:8px"><button class="btn" onclick="imprimirGrupos()">Imprimir</button>'+
+ '<button class="btn-wa" onclick="zapGrupos()">Enviar por WhatsApp</button>'+
+ '<button class="btn-sec" onclick="editGrupos=!editGrupos;render()">'+(editGrupos?"Terminar edição ✓":"Editar grupos")+'</button></div></div>';
+ h+=barraBusca("Nome do irmão");
+ S.groups.forEach(function(g,i){
+  var membros=S.brothers.filter(function(b){return b[1]===i+1&&
+   (!busca||norm(b[0]).indexOf(norm(busca))>=0)});
+  h+='<div class="card"><div class="grupo-head g'+((i%5)+1)+'"><h2>'+esc(g.name)+
+   ' <span style="float:right;font-size:18px">'+membros.length+' irmãos</span></h2>'+
+   '<p>Dirigente: '+esc(g.leader||"a definir")+' · Ajudante: '+esc(g.assistant||"a definir")+'</p>'+
+   '<p>Horário: '+esc(g.schedule)+'</p><p>Local: '+esc(g.location)+'</p></div>';
+  if(editGrupos)h+='<div class="noprint"><label>Nome do grupo</label><input value="'+esc(g.name)+'" onchange="edGrupo('+i+',\'name\',this.value)">'+
+   '<label>Dirigente</label><input value="'+esc(g.leader)+'" onchange="edGrupo('+i+',\'leader\',this.value)">'+
+   '<label>Ajudante</label><input value="'+esc(g.assistant)+'" onchange="edGrupo('+i+',\'assistant\',this.value)">'+
+   '<label>Horário</label><input value="'+esc(g.schedule)+'" onchange="edGrupo('+i+',\'schedule\',this.value)">'+
+   '<label>Local</label><input value="'+esc(g.location)+'" onchange="edGrupo('+i+',\'location\',this.value)">'+
+   '<p><button class="btn-red" onclick="delGrupo('+i+')">Remover grupo</button></p></div>';
+  if(ordemGrupos==="familia")h+=caixasFamilia(membros);
+  else if(ordemGrupos==="alfa")h+='<div class="lista">'+membros.slice()
+   .sort(function(a,b){return a[0].localeCompare(b[0],"pt-BR")})
+   .map(function(b){return '<div>'+esc(b[0])+'</div>'}).join("")+'</div>';
+  else{var hs=membros.filter(function(b){return sexo(b)==="homem"}),
+   ms=membros.filter(function(b){return sexo(b)==="mulher"});
+   h+='<h3>♂ Homens ('+hs.length+')</h3><div class="lista">'+hs.map(function(b){return '<div>'+esc(b[0])+'</div>'}).join("")+'</div>'+
+   '<h3>♀ Mulheres ('+ms.length+')</h3><div class="lista">'+ms.map(function(b){return '<div>'+esc(b[0])+'</div>'}).join("")+'</div>'}
+  h+='</div>'});
+ if(editGrupos)h+='<div class="card noprint"><button class="btn" onclick="addGrupo()">Adicionar grupo</button></div>';
+ $("view").innerHTML=h;ligaBusca()}
+function edGrupo(i,campo,v){S.groups[i][campo]=v;salvar();render()}
+function addGrupo(){S.groups.push({name:"Grupo "+(S.groups.length+1),leader:"",assistant:"",schedule:"",location:""});salvar();render()}
+function delGrupo(i){caixaConfirm("Remover "+S.groups[i].name+"? Os irmãos ficam sem grupo, ninguém é apagado.",function(ok){if(!ok)return;
+ S.brothers.forEach(function(b){if(b[1]===i+1)b[1]=0;else if(b[1]>i+1)b[1]--});
+ S.groups.splice(i,1);salvar();render()})}
+/* ===== PDF / Imprimir / WhatsApp ===== */
+function linhasPedido(){var L=["Pedido de publicação",
+ "Data do pedido: "+(S.orderDate||"—")+"   Data da entrega: "+(S.deliveryDate||"—"),""];
+ S.publications.forEach(function(p){var t=totalPub(p);
+  L.push(p.name+" — pedidos: "+t+" · margem: "+(p.margin||0)+" · pedir: "+(t+(p.margin||0)))});
+ L.push("");
+ S.families.forEach(function(f){var itens=S.publications.filter(function(p){return qtd(f[0],p.name)>0})
+  .map(function(p){return p.name+": "+qtd(f[0],p.name)}).join(" · ");
+  L.push(f[0]+(itens?" — "+itens:""))});
+ return L}
+function linhasIrmaos(){var L=["Lista completa de irmãos — "+S.brothers.length+" irmãos",""];
+ S.brothers.slice().sort(function(a,b){return a[0].localeCompare(b[0],"pt-BR")})
+ .forEach(function(b){L.push(b[0]+" — "+(grupoDe(b)?grupoDe(b).name:"Sem grupo"))});return L}
+function linhasGrupos(){var L=["Grupos da congregação",""];
+ S.groups.forEach(function(g,i){var m=S.brothers.filter(function(b){return b[1]===i+1});
+  L.push(g.name+" ("+m.length+" irmãos) — Dirigente: "+g.leader+" · Ajudante: "+g.assistant);
+  L.push("Horário: "+g.schedule+" · Local: "+g.location);
+  if(ordemGrupos==="hm"){
+   L.push("Homens: "+m.filter(function(b){return sexo(b)==="homem"}).map(function(b){return b[0]}).join(", "));
+   L.push("Mulheres: "+m.filter(function(b){return sexo(b)==="mulher"}).map(function(b){return b[0]}).join(", "));
+  }else L.push(m.map(function(b){return b[0]}).join(", "));
+  L.push("")});return L}
+function pdfDeLinhas(linhas,paisagem){var PDF=window.PDFLib;
+ return PDF.PDFDocument.create().then(function(doc){
+  return doc.embedFont(PDF.StandardFonts.Helvetica).then(function(font){
+   var W=paisagem?841.89:595.28,H=paisagem?595.28:841.89,marg=36,y=H-marg,page=doc.addPage([W,H]);
+   function quebra(t){var palavras=t.split(" "),atual="",out=[];
+    palavras.forEach(function(w){var teste=atual?atual+" "+w:w;
+     if(font.widthOfTextAtSize(teste,11)>W-2*marg&&atual){out.push(atual);atual=w}else atual=teste});
+    out.push(atual);return out}
+   linhas.forEach(function(l){quebra(l).forEach(function(t){
+    if(y<marg){page=doc.addPage([W,H]);y=H-marg}
+    page.drawText(t.replace(/[^\x00-\xFF]/g,"-"),{x:marg,y:y,size:11,font:font});y-=15})});
+   return doc.save()})})}
+function baixar(bytes,nome){var a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));a.download=nome;a.click()}
+function zap(bytes,nome){var file=new File([bytes],nome,{type:"application/pdf"});
+ if(navigator.canShare&&navigator.canShare({files:[file]}))
+  navigator.share({files:[file],title:nome}).catch(function(){});
+ else{baixar(bytes,nome);caixaAviso("O PDF foi baixado. Anexe ele na conversa do WhatsApp.")}}
+function imprimirPedido(){pdfDeLinhas(linhasPedido(),S.publications.length>6)
+ .then(function(b){baixar(b,"pedido-publicacoes.pdf")})}
+function zapPedido(){pdfDeLinhas(linhasPedido(),S.publications.length>6)
+ .then(function(b){zap(b,"pedido-publicacoes.pdf")})}
+function imprimirIrmaos(){pdfDeLinhas(linhasIrmaos(),false).then(function(b){baixar(b,"lista-irmaos.pdf")})}
+function zapIrmaos(){pdfDeLinhas(linhasIrmaos(),false).then(function(b){zap(b,"lista-irmaos.pdf")})}
+function imprimirGrupos(){pdfDeLinhas(linhasGrupos(),ordemGrupos==="familia")
+ .then(function(b){baixar(b,"grupos.pdf")})}
+function zapGrupos(){pdfDeLinhas(linhasGrupos(),ordemGrupos==="familia")
+ .then(function(b){zap(b,"grupos.pdf")})}
+
+</script>
+</body></html>
